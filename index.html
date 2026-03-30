@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitLife ERP - Gestão de Alunos</title>
+    <style>
+        /* --- CSS: Estilização Profissional --- */
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger-color: #dc2626;
+            --success-color: #16a34a;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --border-color: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            color: var(--primary-color);
+        }
+
+        /* Botões */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-edit {
+            background-color: #f59e0b;
+            color: white;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.9rem;
+            margin-right: 5px;
+        }
+
+        /* Tabela */
+        .table-container {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #f9fafb;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-inactive {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Modal (Formulário) */
+        .modal {
+            display: none; /* Oculto por padrão */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #9ca3af;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-cancel {
+            background-color: #e5e7eb;
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div>
+                <h1>FitLife ERP</h1>
+                <p>Gestão de Matrículas e Alunos</p>
+            </div>
+            <button class="btn btn-primary" onclick="openModal()">+ Novo Aluno</button>
+        </header>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Plano</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTableBody">
+                    <!-- Os dados serão inseridos aqui via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal de Cadastro/Edição -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Novo Aluno</h2>
+            <form id="studentForm">
+                <input type="hidden" id="studentId">
+                
+                <div class="form-group">
+                    <label for="name">Nome Completo</label>
+                    <input type="text" id="name" required placeholder="Ex: João Silva">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" required placeholder="Ex: joao@email.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="plan">Plano Escolhido</label>
+                    <select id="plan">
+                        <option value="Mensal">Mensal</option>
+                        <option value="Trimestral">Trimestral</option>
+                        <option value="Anual">Anual</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status">
+                        <option value="Ativo">Ativo</option>
+                        <option value="Inativo">Inativo</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* --- JavaScript: Lógica de Negócio e Persistência --- */
+
+        // Chave para o LocalStorage
+        const STORAGE_KEY = 'fitlife_students';
+
+        // Estado inicial (carrega do localStorage ou array vazio)
+        let students = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+        // Elementos do DOM
+        const tableBody = document.getElementById('studentTableBody');
+        const modal = document.getElementById('studentModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const form = document.getElementById('studentForm');
+        
+        // Inputs do formulário
+        const idInput = document.getElementById('studentId');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const planInput = document.getElementById('plan');
+        const statusInput = document.getElementById('status');
+
+        // 1. READ: Função para renderizar a tabela
+        function renderTable() {
+            tableBody.innerHTML = ''; // Limpa a tabela
+
+            if (students.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Nenhum aluno cadastrado.</td></tr>';
+                return;
+            }
+
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                
+                // Define classe CSS baseada no status
+                const statusClass = student.status === 'Ativo' ? 'status-active' : 'status-inactive';
+
+                row.innerHTML = `
+                    <td><strong>${student.name}</strong></td>
+                    <td>${student.email}</td>
+                    <td>${student.plan}</td>
+                    <td><span class="status-badge ${statusClass}">${student.status}</span></td>
+                    <td>
+                        <button class="btn btn-edit" onclick="editStudent(${student.id})">Editar</button>
+                        <button class="btn btn-danger" onclick="deleteStudent(${student.id})">Excluir</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 2. CREATE & UPDATE: Lidar com o envio do formulário
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const id = idInput.value;
+            const name = nameInput.value;
+            const email = emailInput.value;
+            const plan = planInput.value;
+            const status = statusInput.value;
+
+            if (id) {
+                // UPDATE: Atualizar aluno existente
+                const index = students.findIndex(s => s.id == id);
+                if (index !== -1) {
+                    students[index] = { id: parseInt(id), name, email, plan, status };
+                }
+            } else {
+                // CREATE: Criar novo aluno
+                const newStudent = {
+                    id: Date.now(), // Gera um ID único baseado no timestamp
+                    name,
+                    email,
+                    plan,
+                    status
+                };
+                students.push(newStudent);
+            }
+
+            saveToStorage();
+            renderTable();
+            closeModal();
+            form.reset();
+        });
+
+        // 3. DELETE: Excluir aluno
+        function deleteStudent(id) {
+            if (confirm('Tem certeza que deseja excluir este aluno?')) {
+                students = students.filter(student => student.id !== id);
+                saveToStorage();
+                renderTable();
+            }
+        }
+
+        // Preparar edição (Preencher o modal)
+        function editStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (student) {
+                idInput.value = student.id;
+                nameInput.value = student.name;
+                emailInput.value = student.email;
+                planInput.value = student.plan;
+                statusInput.value = student.status;
+
+                modalTitle.textContent = 'Editar Aluno';
+                modal.style.display = 'flex';
+            }
+        }
+
+        // Funções Auxiliares de Persistência e UI
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+        }
+
+        function openModal() {
+            form.reset();
+            idInput.value = ''; // Garante que é um novo registro
+            modalTitle.textContent = 'Novo Aluno';
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        // Fechar modal se clicar fora dele
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Inicialização
+        renderTable();
+
+    </script>
+</body>
+</html>

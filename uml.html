@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentação UML - FitLife ERP</title>
+    <!-- Importando Mermaid.js para renderizar os diagramas -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --text: #334155;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        h1 { color: var(--primary); }
+        h2 { border-left: 5px solid var(--primary); padding-left: 15px; margin-top: 40px; }
+        p { margin-bottom: 20px; color: #64748b; }
+
+        .diagram-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            overflow-x: auto; /* Permite scroll se o diagrama for grande */
+            text-align: center;
+        }
+
+        .legend {
+            font-size: 0.9em;
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #bfdbfe;
+        }
+    </style>
+    <script>
+        // Inicialização do Mermaid
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose',
+        });
+    </script>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>FitLife ERP - Documentação de Arquitetura</h1>
+            <p>Modelagem UML do Sistema de Gestão de Academia (Versão 1.0)</p>
+        </header>
+
+        <!-- 1. DIAGRAMA DE CASOS DE USO -->
+        <section>
+            <h2>1. Diagrama de Casos de Uso</h2>
+            <div class="legend">
+                <strong>Objetivo:</strong> Demonstrar as interações entre o ator principal (Gestor da Academia) e as funcionalidades do sistema.
+            </div>
+            <div class="diagram-card">
+                <div class="mermaid">
+                    usecaseDiagram
+                    actor "Gestor da Academia" as Gestor
+                    
+                    package "Sistema FitLife ERP" {
+                        usecase "Cadastrar Novo Aluno" as UC1
+                        usecase "Listar Alunos" as UC2
+                        usecase "Editar Dados do Aluno" as UC3
+                        usecase "Excluir Aluno" as UC4
+                        usecase "Gerar Relatório Financeiro" as UC5
+                    }
+
+                    Gestor --> UC1
+                    Gestor --> UC2
+                    Gestor --> UC3
+                    Gestor --> UC4
+                    Gestor --> UC5
+
+                    UC3 ..> UC2 : <<include>>
+                    UC4 ..> UC2 : <<include>>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. DIAGRAMA DE CLASSES -->
+        <section>
+            <h2>2. Diagrama de Classes</h2>
+            <div class="legend">
+                <strong>Objetivo:</strong> Definir a estrutura estática dos dados. Mostra os atributos (variáveis) e métodos (funções) da entidade principal.
+            </div>
+            <div class="diagram-card">
+                <div class="mermaid">
+                    classDiagram
+                    class Aluno {
+                        -int id
+                        -String nome
+                        -String email
+                        -String plano
+                        -String status
+                        +cadastrar()
+                        +atualizarDados()
+                        +cancelarMatricula()
+                        +getDados()
+                    }
+
+                    class GestorRepositorio {
+                        -LocalStorage db
+                        +salvar(aluno)
+                        +buscarPorId(id)
+                        +listarTodos()
+                        +deletar(id)
+                    }
+
+                    Aluno "1" --> "1" GestorRepositorio : Utiliza
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. DIAGRAMA DE SEQUÊNCIA -->
+        <section>
+            <h2>3. Diagrama de Sequência</h2>
+            <div class="legend">
+                <strong>Objetivo:</strong> Ilustrar o fluxo temporal de interação entre os objetos durante o processo de <em>Cadastro de Aluno</em>.
+            </div>
+            <div class="diagram-card">
+                <div class="mermaid">
+                    sequenceDiagram
+                    participant G as Gestor (UI)
+                    participant C as Controlador (JS)
+                    participant M as Modelo (Dados)
+                    participant B as Banco (LocalStorage)
+
+                    G->>C: Preenche formulário e clica "Salvar"
+                    C->>C: Valida dados (Email, Nome)
+                    alt Dados Inválidos
+                        C-->>G: Exibe mensagem de erro
+                    else Dados Válidos
+                        C->>M: Cria objeto Aluno
+                        M->>B: Solicita persistência (save)
+                        B-->>M: Confirma gravação
+                        M-->>C: Retorna sucesso
+                        C->>G: Atualiza tabela e limpa form
+                    end
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. DIAGRAMA DE ATIVIDADES -->
+        <section>
+            <h2>4. Diagrama de Atividades</h2>
+            <div class="legend">
+                <strong>Objetivo:</strong> Representar o fluxo de trabalho lógico (algoritmo) para a ação de exclusão de um aluno.
+            </div>
+            <div class="diagram-card">
+                <div class="mermaid">
+                    flowchart TD
+                    A([Início: Clique em Excluir]) --> B{Confirmar Ação?}
+                    B -- Não --> C([Cancelar])
+                    B -- Sim --> D[Buscar ID no Array]
+                    D --> E{Aluno Encontrado?}
+                    E -- Não --> F[Exibir Erro]
+                    E -- Sim --> G[Remover do Array]
+                    G --> H[Salvar no LocalStorage]
+                    H --> I[Atualizar Tabela na Tela]
+                    I --> J([Fim])
+                    F --> J
+                    C --> J
+                </div>
+            </div>
+        </section>
+
+        <footer style="text-align: center; margin-top: 50px; color: #94a3b8; font-size: 0.8rem;">
+            <p>Gerado automaticamente para fins de documentação de Engenharia de Software.</p>
+        </footer>
+    </div>
+
+</body>
+</html>
